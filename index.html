@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>СИСТЕМА — Временная заглушка | MIXUN PRODUCTS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Montserrat:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #000000;
+            background-image: radial-gradient(circle at 25% 40%, rgba(20,20,20,0.9) 0%, #000000 100%);
+            font-family: 'Courier New', 'Roboto Mono', 'Fira Code', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            color: #e0e0e0;
+        }
+
+        /* ФОН: БЕГУЩИЕ ЛИНИИ */
+        .bg-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, rgba(180, 180, 220, 0.4), rgba(255, 255, 255, 0.7), rgba(180, 180, 220, 0.4), transparent);
+            height: 2px;
+            width: 150%;
+            filter: blur(3px);
+            box-shadow: 0 0 12px rgba(200, 200, 255, 0.6);
+            opacity: 0.5;
+            animation: moveLine linear infinite;
+        }
+
+        .line-1 { top: 15%; left: -20%; width: 140%; animation-duration: 18s; opacity: 0.4; height: 1px; }
+        .line-2 { top: 32%; left: -30%; width: 160%; animation-duration: 24s; animation-delay: -5s; opacity: 0.6; height: 2px; box-shadow: 0 0 16px #aaaaff; }
+        .line-3 { top: 55%; left: -10%; width: 120%; animation-duration: 21s; animation-delay: -2s; opacity: 0.5; height: 1px; }
+        .line-4 { top: 78%; left: -40%; width: 180%; animation-duration: 27s; animation-delay: -10s; opacity: 0.45; height: 3px; filter: blur(4px);}
+        .line-5 { top: 88%; left: 0%; width: 100%; animation-duration: 32s; opacity: 0.35; height: 1px; }
+        .line-vert {
+            position: absolute;
+            background: linear-gradient(180deg, transparent, rgba(200, 200, 250, 0.4), rgba(255, 255, 255, 0.6), transparent);
+            width: 2px;
+            height: 140%;
+            filter: blur(3px);
+            box-shadow: 0 0 14px #aaccff;
+            opacity: 0.4;
+            animation: moveVertical linear infinite;
+        }
+        .vert-1 { left: 20%; top: -20%; animation-duration: 20s; }
+        .vert-2 { left: 55%; top: -30%; animation-duration: 26s; animation-delay: -7s; opacity: 0.5; width: 1px; }
+        .vert-3 { left: 85%; top: -10%; animation-duration: 22s; animation-delay: -3s; }
+
+        @keyframes moveLine {
+            0% { transform: translateX(-40%) translateY(0px); }
+            100% { transform: translateX(40%) translateY(0px); }
+        }
+        @keyframes moveVertical {
+            0% { transform: translateY(-30%) translateX(0px); }
+            100% { transform: translateY(30%) translateX(0px); }
+        }
+
+        /* ИНТРО */
+        .intro-container {
+            position: relative;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .intro-text {
+            text-align: center;
+            font-size: clamp(2rem, 12vw, 4.5rem);
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px rgba(255,255,240,0.4);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            background: transparent;
+            font-family: 'Creepster', 'Montserrat', cursive;
+            word-break: keep-all;
+        }
+
+        /* Слово-контейнер, чтобы перенос был по словам, а не по буквам */
+        .word {
+            display: inline-block;
+            white-space: normal;
+        }
+
+        .letter {
+            display: inline-block;
+            white-space: pre;
+            will-change: transform, filter, opacity;
+            font-weight: 400;
+            text-shadow: 0 0 5px rgba(255,255,245,0.3);
+            opacity: 0;
+            transform: rotate(220deg) translateY(180px) translateX(80px) scale(1.5);
+            filter: blur(20px);
+        }
+
+        @keyframes flyInLetter {
+            0% {
+                opacity: 0;
+                transform: rotate(220deg) translateY(180px) translateX(80px) scale(1.5);
+                filter: blur(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: rotate(0deg) translateY(0) translateX(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes flyOutLetter {
+            0% {
+                opacity: 1;
+                transform: rotate(0deg) translateY(0) translateX(0) scale(1);
+                filter: blur(0);
+            }
+            100% {
+                opacity: 0;
+                transform: rotate(340deg) translateY(-280px) translateX(120px) scale(0.6);
+                filter: blur(18px);
+            }
+        }
+
+        @keyframes gentleSwaySmooth {
+            0% { transform: translateX(0px) rotate(0deg); }
+            25% { transform: translateX(3px) rotate(0.5deg); }
+            75% { transform: translateX(-3px) rotate(-0.5deg); }
+            100% { transform: translateX(0px) rotate(0deg); }
+        }
+
+        .wobble-effect {
+            animation: gentleSwaySmooth 1.8s infinite ease-in-out;
+        }
+
+        /* ОСНОВНОЙ КОНТЕНТ (ПОДЛОЖКА) */
+        .main-content {
+            position: relative;
+            z-index: 25;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            opacity: 0;
+            transition: opacity 1s ease;
+            pointer-events: auto;
+        }
+
+        .apology-card {
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(120, 120, 150, 0.5);
+            border-radius: 32px;
+            padding: 2rem 2.5rem;
+            max-width: 800px;
+            width: 85%;
+            text-align: center;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05) inset, 0 0 25px rgba(100,100,180,0.2);
+            transition: all 0.3s;
+            animation: cardGlowPulse 4s infinite alternate;
+        }
+
+        @keyframes cardGlowPulse {
+            0% { box-shadow: 0 20px 35px -10px rgba(0,0,0,0.8), 0 0 0 1px rgba(200,200,255,0.1) inset, 0 0 10px rgba(80,80,160,0.2); }
+            100% { box-shadow: 0 20px 40px -8px rgba(0,0,0,0.9), 0 0 0 1px rgba(220,220,255,0.3) inset, 0 0 28px rgba(120,120,210,0.5); }
+        }
+
+        .apology-card h1 {
+            font-size: clamp(2rem, 8vw, 3rem);
+            letter-spacing: 4px;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #f0f0f0, #aaaaaa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1.2rem;
+            text-shadow: 0 0 6px rgba(255,255,255,0.2);
+        }
+
+        .apology-card .system-name {
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            font-weight: 500;
+            border-top: 1px solid rgba(150,150,180,0.4);
+            border-bottom: 1px solid rgba(150,150,180,0.4);
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            margin-bottom: 1.5rem;
+            color: #cdcdff;
+        }
+
+        .message-line {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin: 1.2rem 0;
+            font-weight: 400;
+            color: #cbcbcb;
+            text-shadow: 0 0 2px black;
+        }
+
+        /* Стили для крестиков */
+        .cross {
+            display: inline-block;
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #ff3333;
+            text-shadow: 0 0 6px rgba(255,0,0,0.5);
+            animation: crossPulse 0.8s infinite alternate, crossSpin 5s infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        @keyframes crossPulse {
+            0% { opacity: 0.6; text-shadow: 0 0 2px #ff0000; transform: scale(0.9); }
+            100% { opacity: 1; text-shadow: 0 0 12px #ff0000, 0 0 6px #ff4444; transform: scale(1.2); }
+        }
+
+        @keyframes crossSpin {
+            0%, 100% { transform: rotate(0deg); }
+            10% { transform: rotate(180deg); }
+            20% { transform: rotate(180deg); }
+            30% { transform: rotate(0deg); }
+            /* Долгая пауза, затем повтор через 5 сек */
+        }
+
+        /* Дополнительный текст */
+        .server-note {
+            font-size: 0.9rem;
+            margin-top: 1.5rem;
+            color: #8a8a9a;
+            border-top: 1px dashed #3a3a4a;
+            padding-top: 1rem;
+        }
+
+        .swaying-text {
+            display: inline-block;
+            animation: subtleRockSmooth 2.8s infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        @keyframes subtleRockSmooth {
+            0% { transform: translateX(0px) rotate(0deg); }
+            30% { transform: translateX(1.5px) rotate(0.3deg); }
+            70% { transform: translateX(-1.5px) rotate(-0.3deg); }
+            100% { transform: translateX(0px) rotate(0deg); }
+        }
+
+        /* Страница 404 */
+        .error-container {
+            position: relative;
+            z-index: 30;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            background: black;
+            text-align: center;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .error-code {
+            font-size: 10rem;
+            font-weight: bold;
+            font-family: monospace;
+            color: #ff3366;
+            text-shadow: 0 0 20px #ff0000;
+            animation: glitch 1.5s infinite;
+        }
+
+        .error-message {
+            font-size: 1.5rem;
+            color: #ccc;
+            letter-spacing: 2px;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: skew(0deg, 0deg); opacity: 1; text-shadow: 2px 0 red, -2px 0 blue; }
+            95% { transform: skew(2deg, 1deg); text-shadow: 3px 0 red, -3px 0 blue; }
+            97% { transform: skew(-1deg, -0.5deg); text-shadow: -2px 0 red, 2px 0 blue; }
+        }
+
+        @media (max-width: 600px) {
+            .apology-card {
+                padding: 1.5rem;
+                width: 90%;
+            }
+            .message-line {
+                font-size: 1rem;
+            }
+            .cross {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-lines">
+    <div class="line line-1"></div>
+    <div class="line line-2"></div>
+    <div class="line line-3"></div>
+    <div class="line line-4"></div>
+    <div class="line line-5"></div>
+    <div class="line-vert vert-1"></div>
+    <div class="line-vert vert-2"></div>
+    <div class="line-vert vert-3"></div>
+</div>
+
+<!-- ИНТРО -->
+<div class="intro-container" id="introContainer">
+    <div class="intro-text" id="introText"></div>
+</div>
+
+<!-- ОСНОВНАЯ ЗАГЛУШКА -->
+<div class="main-content" id="mainContent">
+    <div class="apology-card">
+        <h1 class="swaying-text">СИСТЕМА</h1>
+        <div class="system-name swaying-text">MIXUN PRODUCTS</div>
+        <div class="message-line">
+            <span class="cross">✖</span>  ГЛАВА НЕ ЗАВЕРШЕНА  <span class="cross">✖</span>
+        </div>
+        <div class="message-line">
+            Команда <strong style="color:#ddd;">MIXUN PRODUCTS</strong> не успела закончить эпизод в срок.<br>
+            Мы погружены в финальную стадию постпродакшена.<br>
+            <span style="font-size:1rem; display:inline-block; margin-top:8px;">Глава выйдет в ближайшие дни.</span>
+        </div>
+        <div class="server-note">
+            ⚡ Сейчас наши сервера активно используются для разработки и активной работы над основным сайтом,<br>
+            поэтому ваше время нахождения на данном сайте будет ограничено до 2 минут.<br>
+            Еще раз приносим свои извинения за неудобства.
+        </div>
+    </div>
+</div>
+
+<!-- СТРАНИЦА 404 -->
+<div class="error-container" id="errorContainer">
+    <div class="error-code">404</div>
+    <div class="error-message">ДОСТУП ЗАБЛОКИРОВАН<br>ВРЕМЯ ИСЧЕРПАНО</div>
+    <div class="error-message" style="font-size:0.9rem;">Ваш IP-адрес сохранён. Повторный вход невозможен.</div>
+</div>
+
+<script>
+    (function() {
+        // Ключ для блокировки
+        const BLOCK_KEY = 'site_blocked_system';
+        
+        // Проверка, заблокирован ли пользователь
+        if (localStorage.getItem(BLOCK_KEY)) {
+            // Сразу показываем 404, скрываем всё остальное
+            document.getElementById('introContainer').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'none';
+            const errorDiv = document.getElementById('errorContainer');
+            errorDiv.style.display = 'flex';
+            errorDiv.style.opacity = '1';
+            return; // Выход, не запускаем анимации
+        }
+
+        // ---------- ПОСТРОЕНИЕ ИНТРО С РАЗБИВКОЙ НА СЛОВА ----------
+        const brandText = "MIXUN PRODUCTS";
+        const container = document.getElementById('introText');
+        const introContainer = document.getElementById('introContainer');
+        const mainContent = document.getElementById('mainContent');
+        const errorContainer = document.getElementById('errorContainer');
+
+        // Разбиваем на слова
+        const words = brandText.split(' ');
+        let allLetterSpans = [];
+
+        function buildIntroWithWords() {
+            container.innerHTML = '';
+            allLetterSpans = [];
+            for (let wIdx = 0; wIdx < words.length; wIdx++) {
+                const word = words[wIdx];
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'word';
+                for (let i = 0; i < word.length; i++) {
+                    const letterSpan = document.createElement('span');
+                    letterSpan.className = 'letter';
+                    letterSpan.textContent = word[i];
+                    wordSpan.appendChild(letterSpan);
+                    allLetterSpans.push(letterSpan);
+                }
+                container.appendChild(wordSpan);
+                // Добавляем пробел между словами, кроме последнего
+                if (wIdx < words.length - 1) {
+                    const spaceSpan = document.createElement('span');
+                    spaceSpan.className = 'space';
+                    spaceSpan.innerHTML = '&nbsp;';
+                    container.appendChild(spaceSpan);
+                }
+            }
+        }
+        buildIntroWithWords();
+
+        // Функция фиксации финальных стилей
+        function fixFinalStyles(letter) {
+            const computed = window.getComputedStyle(letter);
+            letter.style.opacity = computed.opacity;
+            letter.style.transform = computed.transform;
+            letter.style.filter = computed.filter;
+        }
+
+        // Запуск анимации появления
+        allLetterSpans.forEach((letter, idx) => {
+            let delay = Math.min(idx * 0.32, 4.2);
+            letter.style.animation = `flyInLetter 0.55s cubic-bezier(0.2, 0.9, 0.4, 1.1) ${delay}s forwards`;
+            
+            const onFinish = () => {
+                fixFinalStyles(letter);
+                letter.removeEventListener('animationend', onFinish);
+            };
+            letter.addEventListener('animationend', onFinish);
+            setTimeout(() => {
+                if (letter.style.animation !== 'none') {
+                    fixFinalStyles(letter);
+                }
+            }, delay + 600);
+        });
+
+        const introTextDiv = document.getElementById('introText');
+        let timelineActive = false;
+
+        // 5–8 сек: покачивание
+        setTimeout(() => {
+            if (timelineActive) return;
+            introTextDiv.classList.add('wobble-effect');
+        }, 5000);
+
+        // 8 сек: убираем покачивание, запускаем улетание
+        setTimeout(() => {
+            if (timelineActive) return;
+            introTextDiv.classList.remove('wobble-effect');
+            allLetterSpans.forEach((letter, idx) => {
+                let flyDelay = Math.min(idx * 0.17, 2.3);
+                letter.style.animation = `flyOutLetter 0.55s cubic-bezier(0.55, 0.085, 0.68, 0.53) ${flyDelay}s forwards`;
+            });
+        }, 8000);
+
+        // 11 сек: показываем основной контент и запускаем таймер на 2 минуты
+        setTimeout(() => {
+            if (timelineActive) return;
+            timelineActive = true;
+            introContainer.style.opacity = '0';
+            setTimeout(() => {
+                introContainer.style.display = 'none';
+                mainContent.style.display = 'flex';
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                }, 50);
+                
+                // Начинаем отсчёт 2 минут (120000 мс) с момента появления контента
+                setTimeout(() => {
+                    // Заблокировать доступ и показать 404
+                    localStorage.setItem(BLOCK_KEY, 'true');
+                    // Плавно скрыть основной контент и показать ошибку
+                    mainContent.style.opacity = '0';
+                    setTimeout(() => {
+                        mainContent.style.display = 'none';
+                        errorContainer.style.display = 'flex';
+                        errorContainer.style.opacity = '1';
+                    }, 500);
+                }, 120000); // 2 минуты
+            }, 400);
+        }, 11000);
+    })();
+</script>
+</body>
+</html>
